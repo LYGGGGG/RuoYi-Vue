@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizOrderItemMapper">
+
+    <resultMap type="com.ruoyi.biz.domain.BizOrderItem" id="BizOrderItemResult">
+        <result property="id"            column="id"             />
+        <result property="orderId"       column="order_id"       />
+        <result property="productId"     column="product_id"     />
+        <result property="productName"   column="product_name"   />
+        <result property="price"         column="price"          />
+        <result property="quantity"      column="quantity"       />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="isEcoPackage"  column="is_eco_package" />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBizOrderItemVo">
+        select id, order_id, product_id, product_name, price, quantity, total_price, is_eco_package, create_time
+        from biz_order_item
+    </sql>
+
+    <!-- 根据主键查询订单商品明细 -->
+    <select id="selectBizOrderItemById" parameterType="Long" resultMap="BizOrderItemResult">
+        <include refid="selectBizOrderItemVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 根据订单ID查询商品明细列表 -->
+    <select id="selectBizOrderItemByOrderId" parameterType="Long" resultMap="BizOrderItemResult">
+        <include refid="selectBizOrderItemVo"/>
+        where order_id = #{orderId}
+        order by create_time desc
+    </select>
+
+    <!-- 查询订单商品明细列表 -->
+    <select id="selectBizOrderItemList" parameterType="com.ruoyi.biz.domain.BizOrderItem" resultMap="BizOrderItemResult">
+        <include refid="selectBizOrderItemVo"/>
+        <where>
+            <if test="orderId != null">
+                and order_id = #{orderId}
+            </if>
+            <if test="productId != null">
+                and product_id = #{productId}
+            </if>
+            <if test="productName != null and productName != ''">
+                and product_name like concat('%', #{productName}, '%')
+            </if>
+            <if test="isEcoPackage != null">
+                and is_eco_package = #{isEcoPackage}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <!-- 新增订单商品明细 -->
+    <insert id="insertBizOrderItem" parameterType="com.ruoyi.biz.domain.BizOrderItem" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_order_item
+        (
+            order_id, product_id, product_name, price, quantity,
+            total_price, is_eco_package, create_time
+        )
+        values
+            (
+                #{orderId}, #{productId}, #{productName}, #{price}, #{quantity},
+                #{totalPrice}, #{isEcoPackage}, sysdate()
+            )
+    </insert>
+
+    <!-- 修改订单商品明细 -->
+    <update id="updateBizOrderItem" parameterType="com.ruoyi.biz.domain.BizOrderItem">
+        update biz_order_item
+        <set>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="isEcoPackage != null">is_eco_package = #{isEcoPackage},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 根据主键删除订单商品明细 -->
+    <delete id="deleteBizOrderItemById" parameterType="Long">
+        delete from biz_order_item where id = #{id}
+    </delete>
+
+    <!-- 批量删除订单商品明细 -->
+    <delete id="deleteBizOrderItemByIds" parameterType="String">
+        delete from biz_order_item where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据订单ID批量删除商品明细 -->
+    <delete id="deleteBizOrderItemByOrderIds" parameterType="String">
+        delete from biz_order_item where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+</mapper>
